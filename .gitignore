@@ -1,0 +1,15 @@
+node_modules/
+.venv/
+dist/
+.tmp/
+.cache/
+*.local
+.env*
+context.md
+*backup*.json
+*report*.json
+private/
+.DS_Store
+*.log
+coverage/
+*.tsbuildinfo
