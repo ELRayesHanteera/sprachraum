@@ -1,18 +1,148 @@
-.stamp{display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--pine) 15%,transparent);background:color-mix(in srgb,var(--pine) 9%,var(--paper));color:var(--pine);width:44px;height:44px;border-radius:9px;flex-shrink:0}
-.stamp svg{stroke-width:1.6}
-.talk .stamp,.repair .stamp,.speak .stamp{color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--paper))}
-.read .stamp,.grammar .stamp,.exam .stamp{color:var(--gold);background:color-mix(in srgb,var(--gold) 11%,var(--paper))}
-.work{padding:16px 23px}.work small{line-height:1.3}.work strong{font-size:1.05rem}
-.work.completed{opacity:.62}.completed strong{text-decoration:line-through}
-.points{font-size:.87rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.meter{min-width:155px;font-size:.87rem;color:var(--muted);margin-right:13px}
-.meter b{font-weight:620;color:var(--ink)}
-progress{appearance:none;height:7px;border-radius:4px;overflow:hidden;background:var(--line);border:0;width:100%;display:block;margin:7px 0}
-progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--pine)}progress::-moz-progress-bar{background:var(--pine)}
-.veil{position:fixed;inset:0;background:#15180fa1;z-index:80;display:grid;place-items:center;padding:20px}
-.veil .panel{max-width:500px}.step{display:flex;align-items:baseline;gap:12px;cursor:pointer;border-top:1px solid var(--line);padding:13px 0}.step input{align-self:flex-start}
-.close{position:absolute;top:8px;right:17px}
-.prose{font:1.1rem/1.8 var(--title);max-width:69ch}
-@media(max-width:630px){.meter{min-width:105px;font-size:.78rem;margin:0}.work{padding:14px 12px;gap:10px}.work small{font-size:.83rem}.stamp{width:36px;height:38px}
- .heading{gap:7px}.heading .icon{width:36px;min-height:36px}.heading h1{overflow-wrap:anywhere}.points{font-size:.8rem}.heading .line{gap:8px}}
-@media(max-width:370px){.meter{display:none}}
+.stamp {
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--pine) 15%, transparent);
+  background: color-mix(in srgb, var(--pine) 9%, var(--paper));
+  color: var(--pine);
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+.stamp svg {
+  stroke-width: 1.6;
+}
+.talk .stamp,
+.repair .stamp,
+.speak .stamp {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 10%, var(--paper));
+}
+.read .stamp,
+.grammar .stamp,
+.exam .stamp {
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 11%, var(--paper));
+}
+.work {
+  padding: 16px 23px;
+}
+.work small {
+  line-height: 1.3;
+}
+.work strong {
+  font-size: 1.05rem;
+}
+.work.completed {
+  opacity: 0.62;
+}
+.completed strong {
+  text-decoration: line-through;
+}
+.points {
+  font-size: 0.87rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.meter {
+  min-width: 155px;
+  font-size: 0.87rem;
+  color: var(--muted);
+  margin-right: 13px;
+}
+.meter b {
+  font-weight: 620;
+  color: var(--ink);
+}
+progress {
+  appearance: none;
+  height: 7px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+  border: 0;
+  width: 100%;
+  display: block;
+  margin: 7px 0;
+}
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+progress::-webkit-progress-value {
+  background: var(--pine);
+}
+progress::-moz-progress-bar {
+  background: var(--pine);
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #15180fa1;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.veil .panel {
+  max-width: 500px;
+}
+.step {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+.step input {
+  align-self: flex-start;
+}
+.close {
+  position: absolute;
+  top: 8px;
+  right: 17px;
+}
+.prose {
+  font: 1.1rem/1.8 var(--title);
+  max-width: 69ch;
+}
+@media (max-width: 630px) {
+  .meter {
+    min-width: 105px;
+    font-size: 0.78rem;
+    margin: 0;
+  }
+  .work {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+  .work small {
+    font-size: 0.83rem;
+  }
+  .stamp {
+    width: 36px;
+    height: 38px;
+  }
+  .heading {
+    gap: 7px;
+  }
+  .heading .icon {
+    width: 36px;
+    min-height: 36px;
+  }
+  .heading h1 {
+    overflow-wrap: anywhere;
+  }
+  .points {
+    font-size: 0.8rem;
+  }
+  .heading .line {
+    gap: 8px;
+  }
+}
+@media (max-width: 370px) {
+  .meter {
+    display: none;
+  }
+}

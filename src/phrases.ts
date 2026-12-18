@@ -1,8 +1,8 @@
-import type {Entry,Study} from './model'
-import {localEntries} from './model'
+import type { Entry, Study } from './model'
+import { localEntries } from './model'
 
 // Written for the curriculum. Corpus examples, when present, always keep their own links.
-const source=`
+const source = `
 entscheiden|sich für etwas entscheiden|choose something|Ich habe mich für den früheren Zug entschieden.
 entscheiden|sich dagegen entscheiden|decide against it|Am Ende habe ich mich doch dagegen entschieden.
 entscheiden|sich entscheiden, etwas zu tun|decide to do something|Wir haben uns entschieden, noch eine Nacht zu bleiben.
@@ -119,15 +119,34 @@ damit|…, damit …|so that|Ich schreibe es auf, damit ich es nicht vergesse.
 trotzdem|…, trotzdem …|even so|Ich war müde, trotzdem bin ich mitgekommen.
 sogar|… und sogar …|and even|Wir hatten Zeit für einen Kaffee und sogar für einen Spaziergang.
 `
-export const frames=source.trim().split('\n').map(line=>{const [anchor,word,gloss,example]=line.split('|');return {anchor,word,gloss,example}})
-export const expressions:Entry[]=frames.map(p=>({word:p.word,rank:0,pos:'phrase',article:'',forms:[],gloss:p.gloss,examples:[[p.example]]}))
-const starters='entscheiden sicher liegen Zeit fallen Frage gewöhnen Jahr brauchen Weg doch machen Meinung Tag gehen geben Fall halten denken Problem wissen Grund sagen sehen über'.split(' ')
-export function deck(core:Entry[],s:Study){
- const ordered=[...core].sort((a,b)=>priority(a)-priority(b))
- function priority(e:Entry){
-  const i=starters.indexOf(e.word)
-  return i<0?e.rank:i-100
- }
- const mix=ordered.flatMap((e,i)=>i%5===0&&expressions[i/5]?[e,expressions[i/5]]:[e])
- return [...localEntries(s),...mix]
+export const frames = source
+  .trim()
+  .split('\n')
+  .map((line) => {
+    const [anchor, word, gloss, example] = line.split('|')
+    return { anchor, word, gloss, example }
+  })
+export const expressions: Entry[] = frames.map((p) => ({
+  word: p.word,
+  rank: 0,
+  pos: 'phrase',
+  article: '',
+  forms: [],
+  gloss: p.gloss,
+  examples: [[p.example]],
+}))
+const starters =
+  'entscheiden sicher liegen Zeit fallen Frage gewöhnen Jahr brauchen Weg doch machen Meinung Tag gehen geben Fall halten denken Problem wissen Grund sagen sehen über'.split(
+    ' ',
+  )
+export function deck(core: Entry[], s: Study) {
+  const ordered = [...core].sort((a, b) => priority(a) - priority(b))
+  function priority(e: Entry) {
+    const i = starters.indexOf(e.word)
+    return i < 0 ? e.rank : i - 100
+  }
+  const mix = ordered.flatMap((e, i) =>
+    i % 5 === 0 && expressions[i / 5] ? [e, expressions[i / 5]] : [e],
+  )
+  return [...localEntries(s), ...mix]
 }

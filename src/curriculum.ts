@@ -1,5 +1,5 @@
 // Each grammar unit has a production cue and one answer that stays hidden until requested.
-const grammarText=`
+const grammarText = `
 Weil & verb position|weil + Verb am Ende|Der Zug steht. Ein Baum liegt auf den Gleisen.|Der Zug steht, weil ein Baum auf den Gleisen liegt.|Place the finite verb last in a standard subordinate clause.|Das konjugierte Verb steht im Nebensatz am Ende.
 Articles in motion|Akkusativ und Dativ|der Brief · die Freundin · das Paket. Erst zeigst du etwas, dann gibst du es ihr.|Ich zeige der Freundin den Brief und gebe ihr das Paket.|The recipient takes the dative. The object takes the accusative.|Die Person steht im Dativ, die Sache im Akkusativ.
 Place or destination|Wechselpräpositionen|das Regal · die Schüssel · stellen und stehen|Ich stelle die Schüssel ins Regal. Jetzt steht sie im Regal.|For two-way prepositions use accusative for the destination and dative for location.|Bei Wechselpräpositionen steht das Ziel im Akkusativ und der Ort im Dativ.
@@ -25,11 +25,14 @@ Passive with modals|Passiv mit Modalverben|die Brücke · bald · reparieren mü
 Fixed noun phrases|Nomen-Verb-Verbindungen|eine Entscheidung · treffen · zur Verfügung · stehen|Bevor wir eine Entscheidung treffen, müssen wir wissen, wie viel Geld uns zur Verfügung steht.|Practice a whole construction in different tenses.|Verwende die ganze Verbindung in verschiedenen Zeiten.
 Formal style|Nominalisierung|weil die Preise steigen · wegen|Wegen der steigenden Preise fahren wir seltener weg.|Turn clauses into noun phrases and back again.|Wandle Nebensätze in Nominalgruppen um und zurück.
 `
-export const grammar=grammarText.trim().split('\n').map(line=>{
- const [name,title,cue,answer,en,de]=line.split('|')
- return {name,title,cue,answer,en,de}
-})
-const mediaText=`
+export const grammar = grammarText
+  .trim()
+  .split('\n')
+  .map((line) => {
+    const [name, title, cue, answer, en, de] = line.split('|')
+    return { name, title, cue, answer, en, de }
+  })
+const mediaText = `
 u8M5d4XyNYQ|Our Weekend · Super Easy German|Was haben die beiden am Wochenende gemacht? Was hättest du anders gemacht?
 rCFdfhIiCx4|Warum Städte im Mittelalter boomten · Terra X|Warum ziehen Menschen in eine Stadt? Vergleiche damals und heute.
 BPVFfbX2Ew0|Friendships in Germany · Easy German|Wie lernt man jemanden kennen? Widersprich einer Aussage.
@@ -51,15 +54,27 @@ P24tmohytXs|Irrationale Zahlen · Mathewelten, ARTE|Fasse das Thema mit einem ko
 90vperHn99s|Einstieg in die Softwareentwicklung · alpha Uni|Welche Fähigkeit ist für den ersten Beruf besonders wichtig?
 bsIT-IUwgOs|Küche im Mittelalter · Der Talk|Was hat dich überrascht und welche Quelle würdest du prüfen?
 `
-export const media=mediaText.trim().split('\n').map(row=>{
- const [id,name,question]=row.split('|')
- const podcast=id.startsWith('EG')
- const start=podcast?(id==='EG3'?2475:32):15
- const end=podcast?(id==='EG3'?2526:148):105
- return {name,question,id,start,end,url:podcast?'https://play.easygerman.fm/episodes/'+id.slice(2):'https://www.youtube.com/watch?v='+id+'&t='+start+'s'}
-})
-export const clock=(sec:number)=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')
-const text=`
+export const media = mediaText
+  .trim()
+  .split('\n')
+  .map((row) => {
+    const [id, name, question] = row.split('|')
+    const podcast = id.startsWith('EG')
+    const start = podcast ? (id === 'EG3' ? 2475 : 32) : 15
+    const end = podcast ? (id === 'EG3' ? 2526 : 148) : 105
+    return {
+      name,
+      question,
+      id,
+      start,
+      end,
+      url: podcast
+        ? 'https://play.easygerman.fm/episodes/' + id.slice(2)
+        : 'https://www.youtube.com/watch?v=' + id + '&t=' + start + 's',
+    }
+  })
+export const clock = (sec: number) => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
+const text = `
 Die stille Stunde|Seit die Bibliothek abends länger öffnet, kommen mehr Besucher. Manche wollen in Ruhe lesen, andere planen hier gemeinsam ihre Projekte. Für einen zweiten Raum reicht das Geld nicht. Die Leitung schlägt vor, Gespräche nur in der letzten Stunde zu erlauben. Ausgerechnet dann können viele Berufstätige zum ersten Mal am Tag ungestört lesen.|Schreib der Leitung einen Gegenvorschlag. Begründe ihn aus beiden Perspektiven.
 Das alte Rezept|Im Rezept steht nur, man solle genug Wasser hinzufügen, bis der Teig sich richtig anfühlt. Für die Bäckerin ist das selbstverständlich. Ihr Sohn hält seine Hände unter den Teig und weiß immer noch nicht, was er ändern soll. Erst als sie zwei unterschiedlich feuchte Stücke nebeneinanderlegt, versteht er den Unterschied.|Was lässt sich schwer erklären? Schildere eine ähnliche Erfahrung und gib einen praktischen Rat.
 Die zweite Brücke|Die Gemeinde will eine alte Holzbrücke ersetzen. Der neue Entwurf ist günstiger, wenn man nur die Baukosten betrachtet. Für die Wartung müsste jedoch jedes Mal eine Firma von außerhalb anreisen. Das Holz der alten Brücke konnten Handwerker aus dem Dorf selbst austauschen.|Formuliere eine Empfehlung mit einer Bedingung, unter der du deine Meinung ändern würdest.
@@ -73,4 +88,10 @@ Die Werkstatt|In einer Werkstatt für Instrumente durfte der Lehrling wochenlang
 Die zweite Chance|Der lokale Sportverein hat das Training auf einen früheren Termin verlegt. Wer spät arbeitet, kann kaum noch teilnehmen. Dafür haben sich zehn Jugendliche angemeldet, die vorher abends nicht mehr nach Hause gekommen wären. Die Halle ist nur zweimal pro Woche frei.|Entwirf einen Wochenplan. Antworte auf den stärksten Einwand.
 Eine Stadt aus Papier|Die Karte zeigt eine Gasse, die es in der Stadt nie gegeben hat. Der Zeichner hatte sie absichtlich eingefügt, um Kopien seines Werks zu erkennen. Jahrzehnte später findet eine Historikerin dieselbe Gasse auf drei weiteren Karten und beginnt zu zweifeln.|Welche Erklärung ist am wahrscheinlichsten? Welche Belege würdest du suchen?
 `
-export const readings=text.trim().split('\n').map(line=>{const [title,text,question]=line.split('|');return {title,text,question}})
+export const readings = text
+  .trim()
+  .split('\n')
+  .map((line) => {
+    const [title, text, question] = line.split('|')
+    return { title, text, question }
+  })
