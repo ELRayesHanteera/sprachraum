@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {BookOpen,Plus,Search,ArrowRight,ExternalLink} from 'lucide-react'
-import {Back,Listen,useBook,useWork} from './context'
+import {Listen,useBook,useWork} from './context'
 import {frames} from './phrases'
 import {clean,itemKey,type Entry,type Mark,type Task,type Skill} from './model'
 import {observe,complete} from './scheduler'
@@ -46,7 +46,7 @@ export function Library({initial=''}:{initial?:string}){
  const [query,Q]=useState(''),[cat,C]=useState(initial),[limit,L]=useState(40),[word,W]=useState(''),[add,A]=useState(false)
  const search=clean(query)
  const list=entries.filter(e=>(!cat||cat==='core'&&e.rank||cat===e.pos||cat==='learning'&&s.memory['recall|'+e.word])&&(!search||clean(form(e)+' '+e.gloss).includes(search)))
- if(word&&lex.has(word))return <><Back dest="words"><span onClick={()=>W('')}>{t('Vocabulary','Wortschatz')}</span></Back><div className="panel"><Detail entry={lex.get(word)!}/></div><button className="btn" onClick={()=>{W('');go('words')}}>{t('Return to list','Zur Liste')}</button></>
+ if(word&&lex.has(word))return <><button className="back" onClick={()=>W('')}>← {t('Vocabulary','Wortschatz')}</button><div className="panel"><Detail entry={lex.get(word)!}/></div><button className="btn" onClick={()=>{W('');go('words')}}>{t('Return to list','Zur Liste')}</button></>
  return <>
  <div className="row filters"><label className="find"><Search size={18}/><input type="search" aria-label={t('Search','Suchen')} placeholder={t('Search German or English…','Deutsch oder Englisch suchen…')} value={query} onChange={e=>{Q(e.target.value);L(40)}}/></label>
  <select aria-label={t('Collection','Sammlung')} value={cat} onChange={e=>{C(e.target.value);L(40)}}>

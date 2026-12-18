@@ -1,5 +1,5 @@
-@import '@fontsource-variable/lora/latin.css';
-@import '@fontsource-variable/source-sans-3/latin.css';
+@font-face{font-family:"Lora Variable";src:url('@fontsource-variable/lora/files/lora-latin-wght-normal.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:"Source Sans 3 Variable";src:url('@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2') format('woff2');font-weight:200 900;font-display:swap}
 *{box-sizing:border-box}
 :root{--ink:#282c24;--muted:#706953;--pine:#284e40;--gold:#97622b;--red:#904b33;--line:#d6cab3;--page:#f6f0e4;--paper:#fffbef;--wash:#ebe4d4;--font:"Source Sans 3 Variable",sans-serif;--title:"Lora Variable",Georgia,serif;font:17px/1.5 var(--font);color:var(--ink);background:var(--page);font-synthesis:none}
 :root[data-theme=night]{color-scheme:dark;--ink:#f5ebd3;--muted:#c4bda7;--pine:#9fc8ad;--gold:#edc487;--red:#edaa91;--line:#585443;--page:#21251f;--paper:#2c3028;--wash:#393a2e}
