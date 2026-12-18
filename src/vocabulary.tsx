@@ -33,7 +33,7 @@ export function Detail({entry:e}:{entry:Entry}){
  {contexts.map(f=><div key={f.word} className="snippet"><strong>{f.word}</strong> <small lang="en">{f.gloss}</small>
  <div>{f.example} <Listen text={f.example}/></div></div>)}</>}
  {e.examples.length>0&&<><hr/><h3>{t('In context','Im Kontext')}</h3>{e.examples.map(([text,id,user],i)=><div className="snippet" key={i}>
- {text} <Listen text={text}/>{id&&<a className="credit" href={'https://tatoeba.org/en/sentences/show/'+id} target="_blank" rel="noreferrer">Tatoeba · {user} ↗</a>}
+ {text} <Listen text={text}/>{!id&&e.rank>0&&<small className="credit">{t('Practice example','Übungsbeispiel')}</small>}{id&&<a className="credit" href={'https://tatoeba.org/en/sentences/show/'+id} target="_blank" rel="noreferrer">Tatoeba · {user} ↗</a>}
  </div>)}</>}
  {e.rank>0&&<a className="smallLink" target="_blank" rel="noreferrer" href={'https://en.wiktionary.org/wiki/'+encodeURIComponent(e.word)+'#German'}>Wiktionary <ExternalLink size={13}/></a>}
  {stats.length>0&&<><hr/><h3>{t('Retrieval history','Abrufverlauf')}</h3>{stats.map(skill=>{
@@ -67,7 +67,7 @@ export function Practice({task}:{task:Task}){
  const [shown,R]=useState(false),[guess,G]=useState(''),[extra,X]=useState<Partial<Record<Skill,Mark>>>({})
  const item=task.items[task.step],e=lex.get(item?.word)
  const err=s.errors.find(x=>x.id===item?.word)
- const blank=(text:string,match:string)=>text.replace(match,'_____')
+ const blank=(text:string,match:string)=>text.replace(/[\p{L}]+(?:-[\p{L}]+)*/gu,v=>v.toLowerCase()===match.toLowerCase()?'_____':v)
  const exemplar=e?.examples[(s.memory[itemKey(item)]?.reps??0)%e.examples.length]
  const revealArticle=item.skill==='article',newWord=task.field==='learn'
  const label=revealArticle?t('Say the article and plural. Use the noun in a new sentence.','Nenne Artikel und Plural. Verwende das Nomen in einem neuen Satz.'):
