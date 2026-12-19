@@ -131,7 +131,7 @@ export function plan(s: Study, deck: Entry[], at = Date.now()) {
   if (started) {
     // On a return visit an unused batch of new material may yield its place to due work.
     const untouched = s.tasks.find(
-      (t) => t.field === 'learn' && !t.done && !t.step && !t.notes && !t.checks.length,
+      (t) => t.field === 'learn' && !t.done && !t.step && !t.attempt && !t.notes && !t.checks.length,
     )
     if (untouched && ordinary.length && !has('review') && total(s) + cost.review > 100)
       s.tasks = s.tasks.filter((q) => q !== untouched)
@@ -206,7 +206,7 @@ export function finish(s: Study, deck: Entry[], at = Date.now()) {
       s.pending[f] = Math.min(previous[f] + 1, 100)
   }
   const held = outstanding.filter(
-    (t) => t.step || t.notes || t.checks.length || t.field === 'exam' || t.field === 'talk',
+    (t) => t.step || t.attempt || t.notes || t.checks.length || t.field === 'exam' || t.field === 'talk',
   )
   // Reserve in-progress tasks before filling space. Empty work is regenerated at its cursor.
   s.tasks = []

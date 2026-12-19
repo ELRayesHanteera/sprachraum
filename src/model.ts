@@ -58,6 +58,10 @@ const unit = z
     done: z.boolean(),
     mode: z.enum(['spoken', 'written']),
     notes: z.string().max(15000),
+    attempt: z
+      .object({ guess: z.string().max(500), shown: z.boolean(), article: mark.optional() })
+      .strict()
+      .optional(),
     checks: z.array(natural).max(60),
     results: z.array(clip).max(20),
   })
@@ -117,6 +121,7 @@ export const stateSchema = z
     session: natural.min(1),
     id: key,
     tasks: z.array(unit).max(20),
+    resume: key.optional(),
     cursors: totals,
     pending: totals,
     memory: z.record(key, card),
