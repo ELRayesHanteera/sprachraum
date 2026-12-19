@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build && node tools/offline.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
+    "test:db": "node tools/test-db.mjs",
     "serve": "node tools/serve.mjs",
     "lan": "node tools/serve.mjs --lan"
   },
