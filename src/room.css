@@ -146,3 +146,41 @@ progress::-moz-progress-bar {
     display: none;
   }
 }
+
+.syncStatus {
+  margin: -8px 0 14px auto;
+  gap: 6px;
+  padding: 6px 0 6px 8px;
+  color: var(--pine);
+  font: 600 0.87rem/1.2 var(--font);
+}
+.syncStatus.warning {
+  color: var(--red);
+}
+.syncStatus:hover,
+.syncPanel summary:hover {
+  text-decoration: underline;
+}
+.syncPanel,
+.syncCopy {
+  overflow-wrap: anywhere;
+}
+.syncPanel summary {
+  cursor: pointer;
+  color: var(--pine);
+}
+.syncPanel .between {
+  flex-wrap: wrap;
+}
+.syncCopy {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.syncCopy small {
+  display: block;
+  margin: 4px 0 12px;
+}
+.btn.resume {
+  margin: 14px 0;
+  width: 100%;
+}

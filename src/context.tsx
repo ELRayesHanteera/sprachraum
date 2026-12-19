@@ -92,7 +92,11 @@ export function useWork(task: Task) {
   const change = (fn: (task: Task, draft: Study) => void) =>
     edit((d) => {
       const q = d.tasks.find((x) => x.id === task.id)
-      if (q && !q.done) fn(q, d)
+      if (q && !q.done) {
+        fn(q, d)
+        if (!q.done) d.resume = q.id
+        else if (d.resume === q.id) delete d.resume
+      }
     })
   const finish = () => {
     change((q, d) => complete(d, q))
@@ -111,8 +115,8 @@ export function Notes({ task }: { task: Task }) {
         rows={4}
         maxLength={15000}
         placeholder={t(
-          'Write here or answer aloud. Your draft stays on this device.',
-          'Schreib hier oder antworte mündlich. Dein Entwurf bleibt auf diesem Gerät.',
+          'Write here or answer aloud. Your draft saves automatically.',
+          'Schreib hier oder antworte mündlich. Dein Entwurf wird automatisch gespeichert.',
         )}
         onChange={(e) => change((q) => (q.notes = e.target.value))}
       />

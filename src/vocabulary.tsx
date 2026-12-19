@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BookOpen, Plus, Search, ArrowRight, ExternalLink } from 'lucide-react'
 import { Listen, useBook, useWork } from './context'
 import { frames } from './phrases'
-import { skillName, clean, itemKey, type Entry, type Mark, type Task, type Skill } from './model'
+import { skillName, clean, itemKey, type Entry, type Mark, type Task } from './model'
 import { observe, complete } from './scheduler'
 
 function Add({ close }: { close: () => void }) {
@@ -297,9 +297,11 @@ export function Grade({ onRate }: { onRate: (n: Mark) => void }) {
 export function Practice({ task }: { task: Task }) {
   const { s, t, lex, go } = useBook(),
     { change } = useWork(task)
-  const [shown, R] = useState(false),
-    [guess, G] = useState(''),
-    [extra, X] = useState<Partial<Record<Skill, Mark>>>({})
+  const { shown, guess, article } = task.attempt ?? { shown: false, guess: '', article: undefined }
+  const draft = (next: NonNullable<Task['attempt']>) =>
+    change((q) => {
+      q.attempt = next
+    })
   const item = task.items[task.step],
     e = lex.get(item?.word)
   const err = s.errors.find((x) => x.id === item?.word)
@@ -333,14 +335,11 @@ export function Practice({ task }: { task: Task }) {
     const last = task.step + 1 >= task.items.length
     change((q, d) => {
       observe(d, q, item, rating, guess)
-      for (const [skill, r] of Object.entries(extra))
-        if (r && skill !== item.skill) observe(d, q, { word: item.word, skill: skill as Skill }, r)
+      if (article && !revealArticle) observe(d, q, { word: item.word, skill: 'article' }, article)
+      delete q.attempt
       q.step++
       if (last) complete(d, q)
     })
-    R(false)
-    X({})
-    G('')
     if (last) go('')
   }
   return (
@@ -362,10 +361,10 @@ export function Practice({ task }: { task: Task }) {
             value={guess}
             maxLength={500}
             placeholder={t('Optional written attempt', 'Optionaler schriftlicher Versuch')}
-            onChange={(ev) => G(ev.target.value)}
+            onChange={(ev) => draft({ guess: ev.target.value, shown: false })}
           />
           <div className="row">
-            <button className="btn primary" onClick={() => R(true)}>
+            <button className="btn primary" onClick={() => draft({ guess, shown: true })}>
               {t('Check my answer', 'Antwort ansehen')} <ArrowRight size={16} />
             </button>
           </div>
@@ -400,8 +399,14 @@ export function Practice({ task }: { task: Task }) {
             <label>
               {t('If you also recalled the article', 'Falls du auch den Artikel abgerufen hast')}
               <select
-                value={extra.article ?? 0}
-                onChange={(ev) => X({ article: Number(ev.target.value) as Mark })}
+                value={article ?? 0}
+                onChange={(ev) =>
+                  draft(
+                    ev.target.value === '0'
+                      ? { guess, shown }
+                      : { guess, shown, article: Number(ev.target.value) as Mark },
+                  )
+                }
               >
                 {[
                   t('Untested', 'Ungeprüft'),

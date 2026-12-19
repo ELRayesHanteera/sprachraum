@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import { useBook } from './context'
+import { SyncSettings } from './sync/ui'
 import { backup, restore } from './store'
 import type { Study } from './model'
 export function Settings() {
@@ -9,6 +10,7 @@ export function Settings() {
     [message, M] = useState('')
   return (
     <>
+      <SyncSettings />
       <div className="panel stack">
         <h2>{t('Study room', 'Lernzimmer')}</h2>
         <label>
@@ -43,11 +45,11 @@ export function Settings() {
         </label>
       </div>
       <div className="panel stack">
-        <h2>{t('Local progress', 'Lokaler Fortschritt')}</h2>
+        <h2>{t('Backups', 'Sicherungen')}</h2>
         <p>
           {t(
-            'This browser and site address hold your progress. Before switching devices or clearing browser data, save a backup. Move that file privately and restore it on the other device. A restore replaces the entire book.',
-            'Dein Fortschritt gehört zu diesem Browser und dieser Adresse. Sichere ihn vor dem Gerätewechsel oder Löschen der Browserdaten. Übertrage die Datei privat. Die Wiederherstellung ersetzt das ganze Lernbuch.',
+            'Export a private copy before clearing browser data. Restoring replaces your full study record, including the record on your other devices when signed in.',
+            'Erstelle vor dem Löschen der Browserdaten eine private Kopie. Eine Wiederherstellung ersetzt das ganze Lernbuch, bei Anmeldung auch auf deinen anderen Geräten.',
           )}
         </p>
         <div className="row">

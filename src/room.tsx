@@ -37,7 +37,9 @@ import {
 } from './model'
 import { finish } from './scheduler'
 import { deck, expressions } from './phrases'
-import { backup, persist } from './store'
+import { backup, books, persist } from './store'
+import { cloud } from './sync/controller'
+import { SyncStatus } from './sync/ui'
 import { Library, Practice } from './vocabulary'
 import { Errors, Talk } from './talk'
 import { Lesson, ResourceList } from './lessons'
@@ -152,6 +154,7 @@ function Today({ open }: { open: (t: Task) => void }) {
   const { s, t, edit, entries } = useBook(),
     { title, subtitle } = useLabels()
   const upcoming = s.tasks.filter((q) => !q.done)
+  const resume = upcoming.find((q) => q.id === s.resume)
   const first = upcoming[0],
     ready = eligible(s)
   const [confirm, C] = useState(false)
@@ -177,7 +180,7 @@ function Today({ open }: { open: (t: Task) => void }) {
           </p>
           {first ? (
             <button className="btn primary" onClick={() => open(first)}>
-              {first.step || first.checks.length || first.notes
+              {first.step || first.checks.length || first.notes || first.attempt
                 ? t('Continue', 'Weiter')
                 : t('Start practice', 'Übung starten')}
               <ArrowRight size={18} />
@@ -189,6 +192,12 @@ function Today({ open }: { open: (t: Task) => void }) {
           )}
         </div>
       </section>
+      {resume && resume !== first && (
+        <button className="btn resume" onClick={() => open(resume)}>
+          <Bookmark size={16} />
+          {t('Continue', 'Weiter')} · {title(resume)} <ArrowRight size={16} />
+        </button>
+      )}
       <div className="between titleRow">
         <h2>{t('Your study plan', 'Dein Lernplan')}</h2>
         <small>
@@ -294,8 +303,8 @@ function Guide() {
     [
       t('Your private copy', 'Deine lokale Kopie'),
       t(
-        'Back up under Settings before moving devices. Local storage belongs to this browser and this address. There is no automatic sync. External links need internet.',
-        'Sichere deine Daten vor dem Gerätewechsel unter Einstellungen. Sie gehören zu diesem Browser und dieser Adresse. Es gibt keinen automatischen Abgleich. Externe Links brauchen Internet.',
+        'Your browser saves each step offline. Sign in under Settings on each device for automatic sync. Export a backup before clearing browser data. External links need internet.',
+        'Jeder Schritt wird offline gespeichert. Melde dich auf jedem Gerät unter Einstellungen für den automatischen Abgleich an. Erstelle vor dem Löschen der Browserdaten eine Sicherung. Externe Links brauchen Internet.',
       ),
     ],
   ]
@@ -397,6 +406,7 @@ function Body() {
       </aside>
       <div className="wrap">
         <main>
+          <SyncStatus />
           {fail && (
             <div className="note" role="alert">
               {fail}{' '}
@@ -448,7 +458,15 @@ function Body() {
           ) : key === 'guide' ? (
             <Guide />
           ) : (
-            <Today open={(q) => go('task/' + q.id)} />
+            <Today
+              open={(q) => {
+                if (s.resume !== q.id)
+                  edit((d) => {
+                    d.resume = q.id
+                  })
+                go('task/' + q.id)
+              }}
+            />
           )}
         </main>
       </div>
@@ -462,13 +480,16 @@ export function App({ start, core }: { start: Study; core: Entry[] }) {
   const { t, nav, effective } = language(s)
   const queue = useRef(Promise.resolve()),
     failed = useRef(false)
-  const replace = (next: Study) => {
+  const replace = (next: Study, restoring = true) => {
     next.revision = current.current.revision + 1
     current.current = next
     S(next)
     queue.current = queue.current
       .then(async () => {
-        if (!failed.current) await persist(next)
+        if (!failed.current) {
+          await persist(next, restoring)
+          cloud.saved(restoring)
+        }
       })
       .catch(() => {
         failed.current = true
@@ -483,7 +504,7 @@ export function App({ start, core }: { start: Study; core: Entry[] }) {
   const edit: Edit = (mutate) => {
     const d = structuredClone(current.current)
     mutate(d)
-    replace(d)
+    replace(d, false)
   }
   const go = (url: string) => {
     location.hash = url
@@ -494,7 +515,18 @@ export function App({ start, core }: { start: Study; core: Entry[] }) {
     document.documentElement.lang = effective === 'de' ? 'de' : 'en'
   }, [s.settings.night, effective])
   useEffect(() => {
-    if (!start.revision) replace({ ...start })
+    books.currentRevision = () => (failed.current ? -1 : current.current.revision)
+    books.onAdopt = (next) => {
+      current.current = next
+      S(next)
+    }
+    if (!start.revision) replace({ ...start }, false)
+    const stop = cloud.start()
+    return () => {
+      stop?.()
+      books.onAdopt = undefined
+      books.currentRevision = undefined
+    }
   }, [])
   const entries = [
     ...core,
