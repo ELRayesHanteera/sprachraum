@@ -479,7 +479,8 @@ export function App({ start, core }: { start: Study; core: Entry[] }) {
     [fail, F] = useState('')
   const { t, nav, effective } = language(s)
   const queue = useRef(Promise.resolve()),
-    failed = useRef(false)
+    failed = useRef(false),
+    persisted = useRef(start.revision)
   const replace = (next: Study, restoring = true) => {
     next.revision = current.current.revision + 1
     current.current = next
@@ -488,6 +489,8 @@ export function App({ start, core }: { start: Study; core: Entry[] }) {
       .then(async () => {
         if (!failed.current) {
           await persist(next, restoring)
+          persisted.current = next.revision
+          books.onWrite?.()
           cloud.saved(restoring)
         }
       })
@@ -515,8 +518,19 @@ export function App({ start, core }: { start: Study; core: Entry[] }) {
     document.documentElement.lang = effective === 'de' ? 'de' : 'en'
   }, [s.settings.night, effective])
   useEffect(() => {
-    books.currentRevision = () => (failed.current ? -1 : current.current.revision)
+    books.currentRevision = () =>
+      failed.current || current.current.revision !== persisted.current ? -1 : current.current.revision
+    const channel = window.BroadcastChannel
+      ? new window.BroadcastChannel('sprachraum:changes')
+      : undefined
+    const refresh = () => {
+      void books.refresh().catch(() => {})
+    }
+    if (channel) channel.onmessage = refresh
+    window.addEventListener('focus', refresh)
+    books.onWrite = () => channel?.postMessage('saved')
     books.onAdopt = (next) => {
+      persisted.current = next.revision
       current.current = next
       S(next)
     }
@@ -524,6 +538,9 @@ export function App({ start, core }: { start: Study; core: Entry[] }) {
     const stop = cloud.start()
     return () => {
       stop?.()
+      channel?.close()
+      window.removeEventListener('focus', refresh)
+      books.onWrite = undefined
       books.onAdopt = undefined
       books.currentRevision = undefined
     }

@@ -231,3 +231,37 @@ test('Missing, malformed and re-ordered parts never reset the local record. Dist
   await assert.rejects(() => sync(db, new Server()), /history/)
   assert.equal((await db.load()).journal.version, 1)
 })
+
+test('Independent due batches generated on return never count as two review attempts', () => {
+  const base = initial()
+  base.tasks = [makeTask('read', 0)]
+  const laptop = structuredClone(base),
+    phone = structuredClone(base)
+  for (const s of [laptop, phone])
+    s.tasks.push(makeTask('review', 0, [{ word: 'gehen', skill: 'recall' }]))
+  assert.deepEqual(reconcile(base, laptop, phone).tasks, phone.tasks)
+  laptop.tasks[1].attempt = { guess: 'Ich gehe', shown: false }
+  assert.deepEqual(reconcile(base, laptop, phone).tasks, laptop.tasks)
+  phone.tasks[1].attempt = { guess: 'Er geht', shown: true }
+  assert.throws(() => reconcile(base, laptop, phone), Conflict)
+})
+
+test('Watching tabs adopt a committed change without overwriting an in-flight edit or incrementing the revision', async () => {
+  const a = await client('watch')
+  const b = new Books('watch')
+  let watching = await b.read()
+  const old = watching.revision
+  b.currentRevision = () => -1
+  b.onAdopt = (next) => {
+    watching = next
+  }
+  const saved = await edit(a, (s) => {
+    s.settings.language = 'mixed'
+  })
+  await b.refresh()
+  assert.equal(watching.revision, old)
+  b.currentRevision = () => watching.revision
+  await b.refresh()
+  assert.deepEqual(watching, saved)
+  assert.deepEqual((await b.load()).book, saved)
+})

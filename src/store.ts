@@ -16,6 +16,22 @@ export class Books implements Local {
   }
   onAdopt?: (book: Study) => void
   currentRevision?: () => number
+  onWrite?: () => void
+  // A tab that only watched an update should not write it back as a new edit.
+  async refresh() {
+    if (!this.currentRevision || this.currentRevision() < 0) return
+    const conn = await this.db()
+    try {
+      const tx = conn.transaction('book', 'readonly')
+      const [owner, saved] = await Promise.all([tx.store.get(activeKey), tx.store.get(this.key)])
+      if ((owner ?? guest) !== this.key) return
+      const revision = this.currentRevision?.()
+      if (revision !== undefined && revision >= 0 && saved?.revision > revision)
+        this.onAdopt?.(stateSchema.parse(saved))
+    } finally {
+      conn.close()
+    }
+  }
   constructor(private name = 'sprachraum') {}
   private db() {
     return openDB(this.name, 1, {
@@ -111,7 +127,13 @@ export class Books implements Local {
         writes.push(store.put(updated, this.key))
         this.onAdopt?.(updated)
       }
-      await Promise.all([...writes, tx.done])
+      try {
+        await Promise.all([...writes, tx.done])
+      } catch (error) {
+        if (updated && this.currentRevision?.() === updated.revision) this.onAdopt?.(seen.book)
+        throw error
+      }
+      if (updated) this.onWrite?.()
       return true
     } finally {
       conn.close()

@@ -63,6 +63,32 @@ export function fresh(s: Study) {
   )
 }
 
+// Opening a book can add a new due batch with a random task ID. Two devices
+// doing this independently are not two attempts. Prefer actual work to a
+// calendar-only refresh, and never discard a started exercise.
+function unchangedWork(base: Study, other: Study) {
+  const study = (s: Study) => ({ ...s, revision: 0, settings: null, resume: null, tasks: null })
+  if (!same(study(base), study(other))) return false
+  const empty = (t: Study['tasks'][number]) =>
+    !t.step &&
+    !t.done &&
+    !t.notes &&
+    !t.attempt &&
+    !t.results.length &&
+    !t.checks.length &&
+    t.mode === 'spoken'
+  return (
+    base.tasks.every((t) => {
+      const after = other.tasks.find((q) => q.id === t.id)
+      return after ? same(t, after) : t.field === 'learn' && empty(t)
+    }) &&
+    other.tasks.every(
+      (t) =>
+        base.tasks.some((q) => q.id === t.id) || (['review', 'repair'].includes(t.field) && empty(t)),
+    )
+  )
+}
+
 function observations(base: Study, local: Study, remote: Study) {
   const n = base.observations.length
   const tail = (s: Study) => {
@@ -108,9 +134,8 @@ export function reconcile(
   }
   if (local.id !== base.id || remote.id !== base.id) throw new Conflict('Different books')
   const settings = keys(base.settings, local.settings, remote.settings)
-  const plain = (s: Study) => ({ ...s, revision: 0, settings: null, resume: null })
-  if (same(plain(base), plain(local))) return { ...remote, settings }
-  if (same(plain(base), plain(remote))) return { ...local, settings }
+  if (unchangedWork(base, local)) return { ...remote, settings }
+  if (unchangedWork(base, remote)) return { ...local, settings }
   if (local.session !== base.session || remote.session !== base.session)
     throw new Conflict('Session changed')
   const ids = (s: Study) => s.tasks.map((t) => t.id)
