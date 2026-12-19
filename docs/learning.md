@@ -33,4 +33,4 @@ For comparison use the Council of Europe's [CEFR companion volume](https://rm.co
 
 ## Study formats
 
-Mix relaxed conversation, targeted practice and surprise challenges in a 5/3/2 cycle. Keep the partner's turns short. Let them follow the content and wait for a debrief signal. Save precise examples of the most useful issues. Personal examples should stay in your browser unless deliberately shared. No account or AI key is required. Read the generated instructions before sharing any personal notes with an external service.
+Mix relaxed conversation, targeted practice and surprise challenges in a 5/3/2 cycle. Keep the partner's turns short. Let them follow the content and wait for a debrief signal. Save precise examples of the most useful issues. Local practice needs no account or AI key. Signed-in devices sync saved examples and notes through your private account. Pasted reports stay in the current tab until you approve the structured feedback. Read the generated instructions before sharing any personal notes with an external service.
